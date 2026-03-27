@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Monthly Revenue Dashboard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #f8fafc;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 2rem;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: #64748b;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .up   { color: #4ade80; }
+    .down { color: #f87171; }
+    .neu  { color: #94a3b8; }
+
+    /* Chart Row */
+    .chart-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-box {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .chart-box h2 {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .leg-sq {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Table */
+    .table-wrap {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: #161827;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid #2d3148;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #1a1e2e;
+      color: #cbd5e1;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #252840; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .b-up   { background: rgba(74,222,128,0.12); color: #4ade80; }
+    .b-down { background: rgba(248,113,113,0.12); color: #f87171; }
+
+    @media (max-width: 900px) {
+      .kpi-grid  { grid-template-columns: repeat(2, 1fr); }
+      .chart-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 500px) {
+      body { padding: 1rem; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Monthly Revenue Dashboard</h1>
+  <p class="subtitle">Fiscal Year 2024 — All figures in USD</p>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-val">$2.84M</div>
+      <div class="kpi-sub up">▲ 18.4% vs last year</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg Monthly</div>
+      <div class="kpi-val">$236K</div>
+      <div class="kpi-sub up">▲ 12.1% vs prior period</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Best Month</div>
+      <div class="kpi-val">Dec $312K</div>
+      <div class="kpi-sub neu">Seasonal peak</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg MoM Growth</div>
+      <div class="kpi-val">+4.2%</div>
+      <div class="kpi-sub up">▲ Trending up</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="chart-row">
+    <div class="chart-box">
+      <h2>Revenue, Expenses &amp; Profit</h2>
+      <div class="legend">
+        <div class="leg-item"><span class="leg-sq" style="background:#3b82f6"></span>Revenue</div>
+        <div class="leg-item"><span class="leg-sq" style="background:#f97316"></span>Expenses</div>
+        <div class="leg-item"><span class="leg-sq" style="background:#22c55e"></span>Profit</div>
+      </div>
+      <div style="position:relative;height:260px">
+        <canvas id="mainChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <h2>Revenue by Segment</h2>
+      <div style="position:relative;height:220px;display:flex;align-items:center;justify-content:center">
+        <canvas id="donutChart"></canvas>
+      </div>
+      <div class="legend" style="justify-content:center;margin-top:14px">
+        <div class="leg-item"><span class="leg-sq" style="background:#3b82f6"></span>Enterprise 42%</div>
+        <div class="leg-item"><span class="leg-sq" style="background:#22c55e"></span>SMB 33%</div>
+        <div class="leg-item"><span class="leg-sq" style="background:#f59e0b"></span>Retail 25%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Revenue</th>
+          <th>Expenses</th>
+          <th>Profit</th>
+          <th>Margin</th>
+          <th>MoM Change</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const months   = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const revenue  = [188000,172000,201000,215000,224000,198000,231000,248000,255000,269000,290000,312000];
+    const expenses = [122000,118000,130000,138000,145000,132000,149000,158000,163000,170000,182000,197000];
+    const profit   = revenue.map((r, i) => r - expenses[i]);
+
+    const fmt = v => '$' + (v / 1000).toFixed(0) + 'K';
+    const pct = v => (v * 100).toFixed(1) + '%';
+
+    // Populate table
+    const tbody = document.getElementById('tableBody');
+    months.forEach((m, i) => {
+      const margin = profit[i] / revenue[i];
+      const mom    = i === 0 ? null : (revenue[i] - revenue[i - 1]) / revenue[i - 1];
+      const tr     = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:600;color:#f8fafc">${m}</td>
+        <td>${fmt(revenue[i])}</td>
+        <td>${fmt(expenses[i])}</td>
+        <td style="color:#3b82f6;font-weight:600">${fmt(profit[i])}</td>
+        <td>${pct(margin)}</td>
+        <td>${mom === null
+          ? '<span style="color:#64748b">—</span>'
+          : `<span class="badge ${mom >= 0 ? 'b-up' : 'b-down'}">${mom >= 0 ? '▲' : '▼'} ${Math.abs(mom * 100).toFixed(1)}%</span>`
+        }</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Main bar+line chart
+    new Chart(document.getElementById('mainChart'), {
+      data: {
+        labels: months,
+        datasets: [
+          {
+            type: 'bar',
+            label: 'Revenue',
+            data: revenue,
+            backgroundColor: '#3b82f6',
+            borderRadius: 4,
+            order: 2
+          },
+          {
+            type: 'bar',
+            label: 'Expenses',
+            data: expenses,
+            backgroundColor: '#f97316',
+            borderRadius: 4,
+            order: 3
+          },
+          {
+            type: 'line',
+            label: 'Profit',
+            data: profit,
+            borderColor: '#22c55e',
+            backgroundColor: 'rgba(34,197,94,0.08)',
+            pointBackgroundColor: '#22c55e',
+            pointRadius: 4,
+            tension: 0.35,
+            fill: true,
+            order: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: { label: ctx => ' ' + fmt(ctx.raw) }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#64748b', font: { size: 11 }, autoSkip: false },
+            grid:  { color: 'rgba(255,255,255,0.04)' }
+          },
+          y: {
+            ticks: { color: '#64748b', font: { size: 11 }, callback: v => '$' + (v / 1000) + 'K' },
+            grid:  { color: 'rgba(255,255,255,0.06)' }
+          }
+        }
+      }
+    });
+
+    // Donut chart
+    new Chart(document.getElementById('donutChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Enterprise', 'SMB', 'Retail'],
+        datasets: [{
+          data: [42, 33, 25],
+          backgroundColor: ['#3b82f6', '#22c55e', '#f59e0b'],
+          borderWidth: 0,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.raw + '%' }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
